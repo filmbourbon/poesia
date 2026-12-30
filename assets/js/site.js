@@ -182,7 +182,24 @@
     var dlg = $('#leitor');
     if (!dlg || typeof dlg.showModal !== 'function') return; /* sem suporte: os links levam ao texto na própria página */
     var titulo = $('#leitor-titulo'), autor = $('#leitor-autor'), corpo = $('.leitor-corpo', dlg);
-    var origem = null;
+    var origem = null, atual = null;
+    var parte = $('.leitor-partilha', dlg);
+    function avisa(nome, d) { try { doc.dispatchEvent(new CustomEvent(nome, { detail: d })); } catch (e) {} }
+
+    /* compartilhar o cordel aberto: menu nativo do celular ou cópia do link */
+    if (parte) parte.addEventListener('click', function () {
+      if (!atual) return;
+      var url = 'https://www.poesia.art.br/#txt-' + atual.id;
+      var dados = { title: atual.titulo + ', de ' + atual.autor, text: atual.titulo + ', de ' + atual.autor + '. No acervo de De nada em nada, tudo.', url: url };
+      if (navigator.share) {
+        navigator.share(dados).then(function () { avisa('poesia:compartilhou', { id: atual.id, autor: atual.autor, metodo: 'menu_do_aparelho' }); }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          parte.textContent = 'Link copiado';
+          avisa('poesia:compartilhou', { id: atual.id, autor: atual.autor, metodo: 'copiar_link' });
+        }).catch(function () { parte.textContent = 'Não deu para copiar'; });
+      }
+    });
 
     function abre(id, opener) {
       var art = doc.getElementById('txt-' + id);
@@ -197,7 +214,10 @@
         a.addEventListener('click', function () { dlg.close(); });
       });
       corpo.scrollTop = 0;
+      atual = { id: id, titulo: art.dataset.titulo, autor: art.dataset.autor };
+      if (parte) { parte.hidden = false; parte.textContent = 'Compartilhar'; }
       dlg.showModal();
+      avisa('poesia:leitura', atual);
       root.classList.add('travado');
       $('.leitor-fechar', dlg).focus();
       return true;
