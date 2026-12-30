@@ -9,7 +9,7 @@
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#ECBC2C">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://lh3.googleusercontent.com; font-src 'self'; frame-src https://www.youtube-nocookie.com https://*.firebaseapp.com https://www.google.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.run.app https://www.google.com; script-src-elem 'self' https://www.google.com https://www.gstatic.com https://apis.google.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://lh3.googleusercontent.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; frame-src https://www.youtube-nocookie.com https://*.firebaseapp.com https://www.google.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.run.app https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; script-src-elem 'self' https://www.google.com https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; base-uri 'self'; form-action 'none'; object-src 'none'">
 <link rel="canonical" href="https://www.poesia.art.br/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.poesia.art.br/">
@@ -31,7 +31,10 @@
 <link rel="preload" href="assets/fonts/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alegreya-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/consentimento.css">
 <script src="assets/js/boot.js"></script>
+<script src="assets/js/audiencia-config.js" defer></script>
+<script src="assets/js/consentimento.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/carta-config.js" defer></script>
 <script src="assets/js/carta.js" defer></script>
@@ -381,6 +384,7 @@
       <h2 id="leitor-titulo">Cordel</h2>
       <p id="leitor-autor"></p>
     </div>
+    <button class="leitor-partilha" type="button" hidden>Compartilhar</button>
     <button class="leitor-fechar" type="button" aria-label="Fechar leitura"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4"/></svg></button>
   </div>
   <div class="leitor-corpo"></div>
@@ -618,7 +622,7 @@
     </figure>
   </div>
   <footer class="miolo rodape">
-    <span>Projeto cultural aprovado pela Lei Rouanet. Ministério da Cultura do Brasil. PRONAC 258413. <a href="privacidade/">Privacidade</a></span>
+    <span>Projeto cultural aprovado pela Lei Rouanet. Ministério da Cultura do Brasil. PRONAC 258413. <a href="privacidade/">Privacidade</a> · <a href="privacidade/#cookies" data-preferencias-cookies>Cookies</a></span>
     <span>Bourbon Films © 2026</span>
   </footer>
 </section>

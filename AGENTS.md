@@ -102,3 +102,24 @@ Envie para `main` (upload pelo site do GitHub ou git push). O GitHub Pages publi
 Nunca apague `CNAME`. Ver README.md para o passo a passo.
 
 *Bourbon Films · Campina Grande, PB · outubro de 2026*
+
+## Cookies, consentimento e audiência (dez/2026)
+| Arquivo | O que faz |
+|---|---|
+| `assets/js/audiencia-config.js` | ID do GA4 (`ga4`). Vazio = nada é medido. |
+| `assets/js/consentimento.js` | aviso de cookies (3 opções), preferências (`<dialog>`), carrega o GA4 só após consentimento, revoga e apaga `_ga`, eventos de leitura |
+| `assets/css/consentimento.css` | bilhete do aviso, preferências, botão Compartilhar do leitor |
+Eventos GA4: `ver_capitulo`, `ler_cordel`, `share`, `filtrar_vozes`, `ver_video`, `interesse_cultural`, `saida`.
+O site.js publica `poesia:leitura` e `poesia:compartilhou`; o consentimento.js decide se envia.
+Páginas de proposta (`parceria-*`) não carregam aviso nem medição.
+
+O painel de métricas NÃO fica no site: o GitHub Pages é público e não tem login no servidor.
+Métricas só em ferramenta com login (GA4, Search Console, Looker Studio com acesso restrito).
+
+## Publicação (procedimento)
+1. Partir sempre da versão atual de `main` e criar um ponto de retorno (branch `backup-AAAA-MM-DD`).
+2. Rodar `python3 tests/test_estrutura.py`, `tests/test_navegador.py` e `tests/test_cookies.py`.
+3. Ordem de envio: `assets/` primeiro, depois páginas internas, `index.html` por último.
+4. Acompanhar a implantação `github-pages` até ficar verde.
+5. Conferir em https://www.poesia.art.br/ (não basta o commit): aviso, preferências, leitor, celular.
+6. Deu errado: reverter o commit em `main`.
