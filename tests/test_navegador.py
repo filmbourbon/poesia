@@ -52,7 +52,14 @@ async def main():
         await pg.click('[data-abre-indice]')
         ok(await pg.evaluate("document.getElementById('indice').open"), 'índice abre')
         await pg.click('#indice a[href="#acervo"]')
-        await pg.wait_for_timeout(900)
+        # a rolagem é suave: espera a posição parar de mudar antes de medir
+        antes = None
+        for _ in range(30):
+            await pg.wait_for_timeout(200)
+            agora = await pg.evaluate('Math.round(scrollY)')
+            if agora == antes:
+                break
+            antes = agora
         ok(not await pg.evaluate("document.getElementById('indice').open"), 'índice fecha ao escolher capítulo')
         ok(pg.url.endswith('#acervo'), 'URL recebe o capítulo (histórico do navegador)')
         top = await pg.evaluate("document.getElementById('acervo').getBoundingClientRect().top")
