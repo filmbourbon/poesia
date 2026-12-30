@@ -1,0 +1,65 @@
+/* Aviso de cookies: um bilhete de papel preso com fita, no canto da página.
+   Não cobre o texto inteiro, não escurece a tela, não trava a rolagem.
+   Os três botões têm o mesmo peso visual (guia de cookies da ANPD). */
+.ck-aviso{position:fixed;z-index:60;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));padding:18px 18px 16px;background:var(--folha) var(--grao);color:var(--tinta);border:1.5px solid var(--tinta);box-shadow:5px 5px 0 rgba(27,23,20,.22);transform:translateY(14px) rotate(-.6deg);opacity:0;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease);font-family:var(--f-text)}
+.ck-aviso::before{content:"";position:absolute;top:-11px;left:50%;width:76px;height:20px;margin-left:-38px;background:rgba(236,188,44,.82);transform:rotate(-3deg);box-shadow:0 1px 0 rgba(27,23,20,.15)}
+.ck-aviso.on{opacity:1;transform:rotate(-.6deg)}
+.ck-aviso.saindo{opacity:0;transform:translateY(14px) rotate(-.6deg)}
+.ck-texto{margin:0 0 14px;font-size:1rem;line-height:1.42}
+.ck-texto a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+.ck-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ck-btn{min-height:44px;padding:6px 8px;border:1.5px solid var(--tinta);background:var(--folha);color:var(--tinta);font:inherit;font-weight:700;font-size:.9rem;line-height:1.1;cursor:pointer;transition:background var(--t-ja),color var(--t-ja)}
+@media (hover:hover){.ck-btn:hover{background:var(--tinta);color:var(--folha)}}
+.ck-btn:active{background:var(--tinta);color:var(--folha)}
+.ck-btn:focus-visible,.ck-fechar:focus-visible,.ck-chave input:focus-visible{outline:3px solid var(--urucum);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ck-aviso,.ck-aviso.on,.ck-aviso.saindo{transition:none;transform:none}}
+
+/* celular: mais estreito na altura, texto em cima, três botões numa linha */
+@media (max-width:520px){
+  .ck-aviso{left:10px;right:10px;width:auto;bottom:calc(10px + env(safe-area-inset-bottom));padding:14px 12px 12px;transform:translateY(14px)}
+  .ck-aviso.on{transform:none}
+  .ck-texto{font-size:.94rem;margin-bottom:10px}
+  .ck-btn{font-size:.84rem;padding:6px 4px}
+}
+/* celular deitado: o bilhete fica ao lado, sem ocupar a altura toda */
+@media (max-height:480px) and (orientation:landscape){
+  .ck-aviso{width:min(560px,calc(100vw - 32px));padding:12px 14px}
+  .ck-texto{font-size:.9rem;margin-bottom:8px}
+}
+
+/* Preferências (segundo nível) */
+.ck-dialogo{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;background:transparent;color:var(--tinta);overflow:visible}
+.ck-dialogo::backdrop{background:rgba(20,16,13,.6)}
+.ck-dialogo[open]{animation:aparece var(--t-ui) var(--ease)}
+.ck-folha{position:relative;margin:0;max-height:calc(100dvh - 24px);overflow:auto;padding:26px 22px 20px;background:var(--folha) var(--grao);border:2px solid var(--tinta);box-shadow:6px 6px 0 rgba(27,23,20,.3);font-family:var(--f-text)}
+.ck-folha h2{margin:0 48px 10px 0;font-family:var(--f-slab);font-weight:400;font-size:clamp(1.4rem,1.1rem + 1vw,1.8rem);line-height:1.05}
+.ck-intro{margin:0 0 16px;line-height:1.45;color:var(--tinta-2)}
+.ck-intro a{color:inherit}
+.ck-cat{margin:0 0 14px;padding:14px 16px;border:1.5px solid rgba(27,23,20,.35);background:var(--papel)}
+.ck-cat legend{padding:0 6px;font-family:var(--f-slab);font-size:1.02rem}
+.ck-cat p{margin:8px 0 0;font-size:.95rem;line-height:1.45}
+.ck-chave{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.ck-chave input{width:22px;height:22px;accent-color:var(--tinta);margin:0}
+.ck-chave input:disabled + span{opacity:.75}
+.ck-nota{font-style:italic;color:var(--urucum)}
+.ck-folha .ck-acoes{margin-top:6px}
+.ck-fechar{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--tinta);background:var(--folha);color:var(--tinta);cursor:pointer}
+.ck-fechar:active,.ck-fechar:hover{background:var(--tinta);color:var(--folha)}
+.ck-fechar svg{width:18px;height:18px}
+@media (max-width:520px){
+  .ck-dialogo{width:100vw;max-width:100vw;margin:auto 0 0;max-height:92dvh}
+  .ck-folha{max-height:92dvh;border-width:2px 0 0;box-shadow:none;padding:22px 16px calc(18px + env(safe-area-inset-bottom))}
+  .ck-folha .ck-acoes{grid-template-columns:1fr}
+}
+
+/* link do rodapé */
+.ck-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.ck-link[hidden]{display:none}
+.visualmente-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* compartilhar no leitor de cordel */
+.leitor-partilha{flex:none;min-height:48px;padding:0 14px;border:2px solid var(--tinta);background:var(--folha);color:var(--tinta);font:inherit;font-weight:700;cursor:pointer}
+.leitor-partilha:hover{background:var(--tinta);color:var(--folha)}
+.leitor-partilha[hidden]{display:none}
+@media (max-width:420px){.leitor-partilha{padding:0 10px;font-size:.9rem}}
+html:not(.js) button[data-preferencias-cookies]{display:none}
