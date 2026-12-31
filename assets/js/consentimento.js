@@ -107,7 +107,8 @@
   };
 
   /* ---------- interface ---------- */
-  var aviso, dlg;
+  var aviso, dlg, doConvite = false, abertoEm = 0, rolagem = 0;
+  var XIS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4"/></svg>';
 
   function botao(txt, acao, classe) {
     var b = doc.createElement('button');
@@ -118,49 +119,65 @@
     return b;
   }
 
+  /* Primeiro nível: janela central. Os três botões têm o mesmo tamanho e a mesma cor.
+     Fechar (X, Esc ou toque fora) vale como "Apenas necessários": nunca como aceite. */
   function montaAviso() {
-    aviso = doc.createElement('aside');
-    aviso.className = 'ck-aviso';
-    aviso.setAttribute('role', 'region');
-    aviso.setAttribute('aria-label', 'Aviso de cookies');
+    if (aviso || le()) return;
+    aviso = doc.createElement('dialog');
+    aviso.className = 'ck-convite';
+    aviso.setAttribute('aria-labelledby', 'ck-convite-h');
+    aviso.setAttribute('aria-describedby', 'ck-convite-t');
     aviso.innerHTML =
-      '<p class="ck-texto">Utilizamos cookies para melhorar sua experiência e compreender como a poesia chega até você. ' +
-      '<a href="' + POLITICA + '">Saiba mais</a></p>' +
-      '<div class="ck-acoes"></div>';
-    var acoes = aviso.querySelector('.ck-acoes');
+      '<div class="ck-cartaz">' +
+      '<span class="ck-pregador" aria-hidden="true"></span><span class="ck-pregador" aria-hidden="true"></span>' +
+      '<div class="ck-topo"><h2 id="ck-convite-h" tabindex="-1">Dá licença?</h2><div class="ck-bicho" aria-hidden="true"></div></div>' +
+      '<div class="ck-miolo">' +
+      '<div id="ck-convite-t">' +
+      '<p class="ck-fala">Queremos saber até onde a poesia chega.</p>' +
+      '<p>Se você permitir, usamos cookies do Google Analytics para contar quais cordéis são lidos, de que região vêm os leitores e por onde chegaram. Isso ajuda a escolher o que publicar e a mostrar o alcance do projeto a quem apoia o filme.</p>' +
+      '<p>Não enviamos seu nome nem e-mail, e não há anúncios. Se preferir não, o site funciona igual.</p>' +
+      '</div>' +
+      '<div class="ck-escolhas"></div>' +
+      '<p class="ck-pe">Fechar esta janela vale como "Apenas necessários". Dá para mudar quando quiser, em Cookies, no rodapé. <a href="' + POLITICA + '">Política de cookies</a></p>' +
+      '</div>' +
+      '<button type="button" class="ck-fechar" data-ck="dispensar" aria-label="Fechar e seguir só com os cookies necessários">' + XIS + '</button>' +
+      '</div>';
+    var bicho = doc.querySelector('.fc-xilo svg');
+    if (bicho) aviso.querySelector('.ck-bicho').appendChild(bicho.cloneNode(true));
+    var acoes = aviso.querySelector('.ck-escolhas');
     acoes.appendChild(botao('Aceitar todos', 'aceitar'));
     acoes.appendChild(botao('Apenas necessários', 'necessarios'));
-    acoes.appendChild(botao('Personalizar', 'personalizar', 'ck-btn-leve'));
+    acoes.appendChild(botao('Personalizar preferências', 'personalizar'));
     doc.body.appendChild(aviso);
-    aviso.addEventListener('click', clique);
-    requestAnimationFrame(function () {
-      if (!aviso) return;
-      if (!cobreBotao()) { aviso.classList.add('on'); return; }
-      /* tapa um botão da capa: espera a pessoa começar a rolar (nada é medido até lá) */
-      aviso.style.visibility = 'hidden';
-      var inicio = window.pageYOffset;
-      window.addEventListener('scroll', function espera() {
-        if (Math.abs(window.pageYOffset - inicio) < 120) return;
-        window.removeEventListener('scroll', espera);
-        if (aviso) { aviso.style.visibility = ''; aviso.classList.add('on'); }
-      }, { passive: true });
+    aviso.addEventListener('click', function (ev) {
+      /* a janela surge durante a leitura: um toque que já estava a caminho não vale como resposta */
+      if (Date.now() - abertoEm < 600) return;
+      if (ev.target === aviso) { decide(false); return; }
+      clique(ev);
     });
+    aviso.addEventListener('cancel', function (ev) { ev.preventDefault(); decide(false); });
+    rolagem = window.pageYOffset;
+    abertoEm = Date.now();
+    if (typeof aviso.showModal === 'function') aviso.showModal();
+    else aviso.setAttribute('open', '');
+    doc.documentElement.classList.add('travado');
+    /* o foco vai para o título, não para um botão: ninguém aceita sem querer com Enter */
+    aviso.querySelector('h2').focus({ preventScroll: true });
   }
 
-  function cobreBotao() {
-    var a = aviso.getBoundingClientRect();
-    return Array.prototype.some.call(doc.querySelectorAll('main .btn'), function (e) {
-      var r = e.getBoundingClientRect();
-      return r.width && r.right > a.left && r.left < a.right && r.bottom > a.top - 14 && r.top < a.bottom;
-    });
-  }
-
-  function fechaAviso() {
+  function fechaAviso(jaTroca) {
     if (!aviso) return;
-    var a = aviso; aviso = null;
-    a.classList.remove('on');
+    var a = aviso, y = rolagem; aviso = null;
+    function tira() {
+      if (a.open && a.close) a.close();
+      if (a.parentNode) a.parentNode.removeChild(a);
+      if (!jaTroca) doc.documentElement.classList.remove('travado');
+      /* a pessoa continua exatamente de onde parou */
+      if (Math.abs(window.pageYOffset - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+    }
+    if (jaTroca) { tira(); return; }
     a.classList.add('saindo');
-    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
+    setTimeout(tira, 200);
   }
 
   function montaDialogo() {
@@ -179,7 +196,7 @@
       '<fieldset class="ck-cat">' +
       '<legend>Medição de audiência</legend>' +
       '<label class="ck-chave"><input type="checkbox" id="ck-medicao"><span>Permitir</span></label>' +
-      '<p>Google Analytics 4, em números agregados: quantas pessoas visitam, de que região aproximada, por qual canal chegam, quais capítulos e cordéis são lidos e por quanto tempo. Sem publicidade, sem sinais do Google para anúncios e sem identificar ninguém.</p>' +
+      '<p>Google Analytics 4, em números agregados: quantas pessoas visitam, de que região aproximada, por qual canal chegam, quais capítulos e cordéis são lidos e por quanto tempo. O Google recebe um código aleatório deste navegador e dados técnicos da conexão. Não enviamos seu nome nem e-mail, e os recursos de publicidade ficam desligados.</p>' +
       (ID ? '' : '<p class="ck-nota">A medição ainda não foi ativada neste site: mesmo permitindo, nada é coletado por enquanto.</p>') +
       '</fieldset>' +
       '<p class="ck-intro">Você também pode bloquear cookies nas configurações do seu navegador. <a href="' + POLITICA + '">Política de cookies</a></p>' +
@@ -188,14 +205,18 @@
       '<button type="button" class="ck-btn" data-ck="aceitar">Aceitar todos</button>' +
       '<button type="button" class="ck-btn" data-ck="necessarios">Apenas necessários</button>' +
       '</div>' +
-      '<button type="button" class="ck-fechar" data-ck="fechar" aria-label="Fechar preferências"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4"/></svg></button>' +
+      '<button type="button" class="ck-fechar" data-ck="fechar" aria-label="Fechar preferências">' + XIS + '</button>' +
       '</form>';
     doc.body.appendChild(dlg);
     dlg.addEventListener('click', function (ev) {
       if (ev.target === dlg) { dlg.close(); return; }
       clique(ev);
     });
-    dlg.addEventListener('close', function () { doc.documentElement.classList.remove('travado'); });
+    dlg.addEventListener('close', function () {
+      doc.documentElement.classList.remove('travado');
+      if (doConvite && !le()) montaAviso(); /* saiu sem escolher: volta à primeira pergunta */
+      doConvite = false;
+    });
   }
 
   var origemFoco = null;
@@ -227,7 +248,8 @@
     var a = b.dataset.ck;
     if (a === 'aceitar') decide(true);
     else if (a === 'necessarios') decide(false);
-    else if (a === 'personalizar') abrePreferencias(b);
+    else if (a === 'dispensar') decide(false);
+    else if (a === 'personalizar') { if (aviso) { doConvite = true; fechaAviso(true); } abrePreferencias(); }
     else if (a === 'salvar') decide(dlg.querySelector('#ck-medicao').checked);
     else if (a === 'fechar') fechaPreferencias();
   }
@@ -284,6 +306,33 @@
   }
   function secao(el) { var s = el.closest('section[id]'); return s ? s.id : ''; }
 
+  /* na própria política a janela não abre por cima do texto que a pessoa foi ler (nada é medido sem escolha) */
+  function leitura() { return /^\/privacidade\//.test(location.pathname); }
+
+  /* Primeiro o conteúdo, depois a pergunta: 8 s de página visível ou 25% de rolagem, o que vier antes.
+     Não interrompe leitura de cordel, menu, vídeo ou campo em uso: espera terminar. */
+  function esperaMomento() {
+    var visto = 0, passo = 250, naHora = false;
+    var t = setInterval(function () {
+      if (le() || aviso) { fim(); return; }
+      if (!doc.hidden) visto += passo;
+      if (visto >= 8000) naHora = true;
+      tenta();
+    }, passo);
+    function rola() {
+      var total = doc.documentElement.scrollHeight - window.innerHeight;
+      if (total > 0 && window.pageYOffset / total >= 0.25) { naHora = true; tenta(); }
+    }
+    function tenta() { if (naHora && !doc.hidden && !ocupado()) { fim(); montaAviso(); } }
+    function fim() { clearInterval(t); window.removeEventListener('scroll', rola); }
+    window.addEventListener('scroll', rola, { passive: true });
+  }
+  function ocupado() {
+    var f = doc.activeElement;
+    return !!doc.querySelector('dialog[open]') || doc.documentElement.classList.contains('travado') ||
+      !!(f && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(f.tagName));
+  }
+
   /* ---------- início ---------- */
   function inicia() {
     Array.prototype.forEach.call(doc.querySelectorAll('[data-preferencias-cookies]'), function (b) {
@@ -291,7 +340,7 @@
     });
     var s = le();
     if (s) { if (s.medicao) liga(); }
-    else setTimeout(montaAviso, 900);
+    else if (!leitura()) esperaMomento();
     medicoes();
   }
   window.poesiaCookies = { abrir: abrePreferencias, escolha: le, ativo: function () { return !!ID; } };
