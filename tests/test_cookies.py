@@ -27,7 +27,7 @@ def fila(pg): return pg.evaluate('JSON.stringify(dataLayer.map(a=>Array.from(a))
 with sync_playwright() as p:
     b = p.chromium.launch(); erros = []
     c, pg, req = novo(b, '', erros, viewport={'width': 1440, 'height': 900})
-    ok(pg.locator('.ck-escolhas button').all_inner_texts() == ['Aceitar todos', 'Apenas necessários', 'Personalizar preferências'], 'janela central com três opções')
+    ok(pg.locator('.ck-escolhas button').all_inner_texts() == ['Aceitar todos', 'Apenas necessários', 'Personalizar'], 'janela central com três opções')
     ok(pg.evaluate("document.querySelector('.ck-convite').matches(':modal') && document.activeElement.id === 'ck-convite-h'"), 'janela modal, foco no título e não no aceite')
     ok(pg.evaluate("(()=>{const f=[...document.querySelectorAll('.ck-escolhas button')].map(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.color,s.fontSize,s.fontWeight,s.borderColor,b.offsetHeight].join()});return new Set(f).size===1})()"), 'aceitar, recusar e personalizar com o mesmo destaque')
     ok(pg.evaluate("(()=>{const r=document.querySelector('.ck-cartaz').getBoundingClientRect();return Math.abs(r.left+r.right-innerWidth)<3&&Math.abs(r.top+r.bottom-innerHeight)<3})()"), 'centralizada na tela')
@@ -99,9 +99,9 @@ with sync_playwright() as p:
     for w, h in ((320, 568), (360, 640), (360, 740), (390, 844), (768, 1024), (430, 932), (844, 390), (1440, 900)):
         c, pg, req = novo(b, '', erros, viewport={'width': w, 'height': h}, is_mobile=w < 900, has_touch=w < 900)
         a = pg.evaluate("""()=>{const k=document.querySelector('.ck-cartaz').getBoundingClientRect(),B=[...document.querySelectorAll('.ck-escolhas button')].map(b=>b.getBoundingClientRect());
-            const t=document.createRange();t.selectNodeContents(document.querySelector('#ck-convite-h'));const x=document.querySelector('.ck-bicho').getBoundingClientRect();
-            return [document.documentElement.scrollWidth,k.top>=0&&k.bottom<=innerHeight+1,Math.min(...B.map(r=>r.height)),B.every(r=>r.bottom<=innerHeight),!x.width||x.left>=t.getBoundingClientRect().right]}""")
-        ok(a[0] <= w and a[1] and a[2] >= 44 and a[3] and a[4], f'{w}x{h}: cabe na tela, três botões à vista com {a[2]:.0f}px, sem rolagem lateral {a}')
+            const x=(k.left+k.right)/2;
+            return [document.documentElement.scrollWidth,k.top>=0&&k.bottom<=innerHeight+1,Math.min(...B.map(r=>r.height)),B.every(r=>r.bottom<=innerHeight),Math.abs(k.top+k.bottom-innerHeight)<4&&Math.abs(x-innerWidth/2)<9]}""")
+        ok(a[0] <= w and a[1] and a[2] >= 44 and a[3] and a[4], f'{w}x{h}: central, cabe na tela, três botões à vista com {a[2]:.0f}px, sem rolagem lateral {a}')
         pg.click('[data-ck=personalizar]'); pg.wait_for_timeout(400)
         ok(w > 520 or pg.evaluate("[...document.querySelectorAll('.ck-dialogo .ck-acoes button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.height>=44})"), f'{w}x{h}: nas preferências, aceitar e recusar à vista'); c.close()
     c, pg, req = novo(b, '', erros, viewport=V, reduced_motion='reduce')
