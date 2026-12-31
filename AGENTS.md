@@ -123,3 +123,12 @@ Métricas só em ferramenta com login (GA4, Search Console, Looker Studio com ac
 4. Acompanhar a implantação `github-pages` até ficar verde.
 5. Conferir em https://www.poesia.art.br/ (não basta o commit): aviso, preferências, leitor, celular.
 6. Deu errado: reverter o commit em `main`.
+
+### Google
+- GA4: propriedade 572068243, ID em `assets/js/audiencia-config.js`. Métrica otimizada e sinais do Google desligados.
+- Dimensões registradas no GA4: `poeta`, `cordel`, `titulo`, `capitulo`, `tradicao`, `acao`, `canal`. Parâmetro novo precisa ser registrado lá.
+- `googledfbd8bc93486985f.html` prova a posse do site no Search Console: não apagar. `sitemap.xml`: incluir página nova pública (nunca as `parceria-*`).
+
+### Fila travada
+Execução em "Queued" com falha declarada em githubstatus.com: esperar, sem reenviar. Se a falha acabou e a
+execução ficou órfã (sem botão de cancelar ou reiniciar), o próximo commit real em `main` abre uma publicação nova.
