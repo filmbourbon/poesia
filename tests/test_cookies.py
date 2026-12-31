@@ -27,10 +27,11 @@ def fila(pg): return pg.evaluate('JSON.stringify(dataLayer.map(a=>Array.from(a))
 with sync_playwright() as p:
     b = p.chromium.launch(); erros = []
     c, pg, req = novo(b, '', erros, viewport={'width': 1440, 'height': 900})
-    ok(pg.locator('.ck-escolhas button').all_inner_texts() == ['Aceitar todos', 'Apenas necessários', 'Personalizar'], 'janela central com três opções')
+    ok(pg.locator('.ck-escolhas button').all_inner_texts() == ['Aceitar todos e continuar', 'Continuar apenas com os necessários', 'Personalizar'], 'janela central com três opções')
     ok(pg.evaluate("document.querySelector('.ck-convite').matches(':modal') && document.activeElement.id === 'ck-convite-h'"), 'janela modal, foco no título e não no aceite')
     ok(pg.evaluate("(()=>{const f=[...document.querySelectorAll('.ck-escolhas button')].map(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.color,s.fontSize,s.fontWeight,s.borderColor,b.offsetHeight].join()});return new Set(f).size===1})()"), 'aceitar, recusar e personalizar com o mesmo destaque')
     ok(pg.evaluate("(()=>{const r=document.querySelector('.ck-cartaz').getBoundingClientRect();return Math.abs(r.left+r.right-innerWidth)<3&&Math.abs(r.top+r.bottom-innerHeight)<3})()"), 'centralizada na tela')
+    ok('blur' in pg.evaluate("getComputedStyle(document.querySelector('.ck-convite'),'::backdrop').backdropFilter"), 'fundo desfocado')
     pg.keyboard.press('Tab'); ok(pg.evaluate("!!document.activeElement.closest('.ck-convite')"), 'teclado fica dentro da janela')
     pg.click('[data-ck=aceitar]'); pg.wait_for_timeout(500)
     ok(not req, 'sem ID do GA4 nada é baixado, mesmo aceitando')
@@ -94,6 +95,8 @@ with sync_playwright() as p:
     c, pg, req = cru(); pg.evaluate("document.querySelector('a.folheto[data-cordel]').click()"); pg.wait_for_timeout(9500)
     lendo = pg.evaluate(TEM); pg.keyboard.press('Escape'); pg.wait_for_timeout(1500)
     ok(lendo == 0 and pg.evaluate(TEM) == 1, 'não interrompe a leitura de um cordel: pergunta ao fechar'); c.close()
+    c, pg, req = cru(); pg.wait_for_timeout(5000); pg.goto(U + '404.html'); pg.wait_for_timeout(1200); antes = pg.evaluate(TEM); pg.wait_for_timeout(3000)
+    ok(antes == 0 and pg.evaluate(TEM) == 1, 'a contagem dos 8 s continua ao trocar de página'); c.close()
     c, pg, req = cru(); pg.evaluate("poesiaCookies.abrir()"); pg.wait_for_timeout(200); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
     ok(pg.evaluate(TEM) == 0, 'fechar as preferências do rodapé não antecipa a pergunta'); c.close()
     for w, h in ((320, 568), (360, 640), (360, 740), (390, 844), (768, 1024), (430, 932), (844, 390), (1440, 900)):
