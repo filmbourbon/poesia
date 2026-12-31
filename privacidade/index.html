@@ -6,7 +6,7 @@
 <title>Política de privacidade | De nada em nada, tudo.</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#ECBC2C">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.cloudfunctions.net https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'none'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://contagem-poesia.bourbonfilms.workers.dev https://*.cloudfunctions.net https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'none'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ECBC2C'/%3E%3Cpath d='M2 6 Q16 11 30 6' fill='none' stroke='%231B1714' stroke-width='1.6'/%3E%3Crect x='9' y='8' width='14' height='20' fill='%23F5F1E6' stroke='%231B1714' stroke-width='1.6'/%3E%3Crect x='14.5' y='5' width='3' height='6' fill='%23B48650'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/paginas.css">
@@ -14,6 +14,7 @@
 <script src="../assets/js/boot.js"></script>
 <script src="../assets/js/audiencia-config.js" defer></script>
 <script src="../assets/js/consentimento.js" defer></script>
+<script src="../assets/js/contagem.js" defer></script>
 </head>
 <body class="pag ">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -34,14 +35,15 @@
   <p>As fontes e imagens são servidas pelo próprio site. O site não usa cookies de publicidade, não vende dados e não exibe anúncios. O vídeo do capítulo "A voz do sertão" só é carregado do YouTube (modo de privacidade aprimorada) quando você toca nele; a partir daí vale a política do Google.</p>
 
   <h2 class="h3" id="cookies">Cookies e medição de audiência</h2>
-  <p>Na primeira visita, depois de alguns segundos de navegação, uma janela pergunta o que o site pode usar. Nada opcional funciona antes da sua escolha. Aceitar e recusar custam um toque, fechar a janela vale como recusar, e você pode mudar de ideia quando quiser.</p>
+  <p>Na primeira visita, depois de alguns segundos de navegação, uma janela pergunta o que o site pode usar. Nenhum cookie opcional funciona antes da sua escolha. Aceitar e recusar custam um toque, fechar a janela vale como recusar, e você pode mudar de ideia quando quiser.</p>
   <p><button type="button" class="btn vazado" data-preferencias-cookies>Mudar minhas preferências</button></p>
   <ul class="lista-legal">
     <li><b>Necessários (sempre ligados):</b> guardam no seu navegador a escolha feita no aviso (item <code>poesia-consentimento</code>, válido por 12 meses) e, só até você fechar a aba, há quanto tempo o site está aberto, para saber a hora de perguntar (<code>poesia-espera</code>). As páginas de proposta para patrocinadores também guardam no navegador a montagem feita ali. Nada disso identifica você nem é enviado a ninguém.</li>
+    <li><b>Contagem de visitas (sem cookies):</b> soma totais do dia: visitas, páginas, canal de chegada, campanha, tipo de aparelho, estado ou país aproximado, cordéis e poetas lidos e compartilhamentos. Não grava nada no seu aparelho, não cria código para você e não liga um acesso a outro. O endereço IP é usado só no instante da conexão, para estimar o estado ou país, e não é guardado por nós. A soma é feita pela Cloudflare, que pode processar a conexão fora do Brasil. Base legal: legítimo interesse de conhecer o alcance do projeto cultural (LGPD, art. 7º, inciso IX). <b>Para ficar fora dela,</b> escolha "Continuar apenas com os necessários" ou, no rodapé, "Preferências de cookies" e "Apenas necessários". Os sinais "Não rastrear" e "Global Privacy Control" do navegador também desligam a contagem.</li>
     <li><b>Medição de audiência (só com a sua permissão):</b> Google Analytics 4. Serve para saber, em números agregados, quantas pessoas visitam, de que cidade ou região aproximada, por qual canal chegam (Instagram, Google, WhatsApp e outros), quais capítulos e cordéis são lidos, quanto tempo dura a visita, se a pessoa volta e quantos cordéis são compartilhados. Cookies usados: <code>_ga</code> e <code>_ga_*</code>, com duração de até 2 anos.</li>
     <li><b>O que não fazemos:</b> não enviamos seu nome nem e-mail ao Google Analytics (ele usa um código aleatório, guardado no cookie, e dados técnicos da conexão, como o endereço IP, para estimar a região); os sinais do Google para publicidade e personalização de anúncios ficam desligados; não cruzamos a medição com a lista da Carta da poesia.</li>
     <li><b>Para quê:</b> planejar conteúdos, entender o público, divulgar o projeto e prestar contas do alcance cultural a parceiros, patrocinadores e ao Ministério da Cultura, sempre com números agregados.</li>
-    <li><b>Base legal:</b> seu consentimento (LGPD, art. 7º, inciso I), que você pode retirar a qualquer momento pelo link "Preferências de cookies" no rodapé. Ao retirar, a medição para e os cookies do Google Analytics são apagados deste navegador.</li>
+    <li><b>Base legal do Google Analytics:</b> seu consentimento (LGPD, art. 7º, inciso I), que você pode retirar a qualquer momento pelo link "Preferências de cookies" no rodapé. Ao retirar, a medição para e os cookies do Google Analytics são apagados deste navegador.</li>
     <li><b>Por quanto tempo:</b> os dados de navegação ficam no Google Analytics pelo prazo configurado na ferramenta, de no máximo 14 meses. Relatórios agregados, sem dados pessoais, podem ser guardados como documentação do projeto.</li>
     <li><b>Fora do Brasil:</b> o Google pode processar esses dados em servidores fora do país, conforme as políticas dele.</li>
     <li><b>No seu navegador:</b> você também pode bloquear ou apagar cookies nas configurações do navegador, e usar a navegação anônima.</li>
