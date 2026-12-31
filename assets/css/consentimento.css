@@ -1,6 +1,6 @@
 /* Primeiro nível: um folheto amarelo pendurado no cordão, no centro da tela, com o fundo escurecido.
    Os três botões são idênticos em tamanho, cor e peso (guia de cookies da ANPD). */
-.ck-convite{width:min(600px,calc(100vw - 40px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:transparent;color:var(--tinta);overflow:visible;font-family:var(--f-text)}
+.ck-convite{width:min(480px,calc(100vw - 40px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:transparent;color:var(--tinta);overflow:visible;font-family:var(--f-text)}
 .ck-convite::backdrop{background:rgba(20,16,13,.5)}
 .ck-convite::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-16px;height:2px;background:var(--papel);pointer-events:none}
 .ck-convite[open]{animation:ck-pendura 520ms var(--ease)}
@@ -11,50 +11,37 @@
 .ck-cartaz{position:relative;background:var(--folha) var(--grao);border:2px solid var(--tinta);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .ck-pregador{position:absolute;z-index:2;top:-30px;left:16%;width:14px;height:40px;background:var(--madeira);border-radius:2px;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),1px 2px 2px rgba(0,0,0,.25)}
 .ck-pregador + .ck-pregador{left:auto;right:16%}
-.ck-topo{position:relative;display:flex;align-items:flex-end;min-height:148px;padding:26px 28px 20px;overflow:hidden;background:var(--amarelo) var(--grao);border-bottom:2px solid var(--tinta)}
-.ck-topo h2{position:relative;z-index:1;margin:0;font-family:var(--f-slab);font-weight:400;font-size:clamp(2.5rem,1.9rem + 2.6vw,3.6rem);line-height:.95;outline:0}
-.ck-bicho{position:absolute;right:60px;bottom:-26px;width:146px;color:var(--tinta)}
+.ck-topo{position:relative;height:190px;overflow:hidden;background:var(--amarelo) var(--grao);border-bottom:2px solid var(--tinta)}
+.ck-bicho{position:absolute;left:50%;top:10px;width:178px;margin-left:-89px;color:var(--tinta)}
 .ck-bicho svg{display:block;width:100%;height:auto}
-.ck-miolo{padding:22px 28px 22px}
-.ck-miolo p{margin:0 0 12px;font-size:1.08rem;line-height:1.45}
-.ck-miolo .ck-fala{font-weight:700;font-size:1.3rem;line-height:1.2}
+.ck-miolo{padding:24px 26px 18px}
+.ck-miolo h2{margin:0;font-family:var(--f-slab);font-weight:400;font-size:1.5rem;line-height:1.22;text-wrap:balance;outline:0}
 .ck-escolhas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}
 .ck-escolhas .ck-btn{min-height:54px;font-size:1.06rem;padding:10px 14px;border-width:2px}
 .ck-escolhas .ck-btn:last-child{grid-column:1/-1}
-.ck-miolo .ck-pe{margin:0;font-size:.95rem;line-height:1.4;color:var(--tinta-2)}
-.ck-pe a{color:inherit;text-underline-offset:3px}
+.ck-pe{margin:0;text-align:center;font-size:1rem;color:var(--tinta-2)}
+.ck-pe a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}
 .ck-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ck-btn{min-height:48px;padding:8px 10px;border:2px solid var(--tinta);background:var(--folha);color:var(--tinta);font:inherit;font-weight:700;font-size:1rem;line-height:1.15;cursor:pointer;touch-action:manipulation;transition:background var(--t-ja),color var(--t-ja)}
 @media (hover:hover){.ck-btn:hover{background:var(--tinta);color:var(--folha)}}
 .ck-btn:active{background:var(--tinta);color:var(--folha)}
 .ck-btn:focus-visible,.ck-fechar:focus-visible,.ck-chave input:focus-visible,.ck-miolo a:focus-visible{outline:3px solid var(--urucum);outline-offset:2px}
 
-/* celular: painel que ocupa a parte de baixo, ao alcance do polegar */
 @media (max-width:560px){
-  .ck-convite{width:100vw;margin:auto 0 0}
-  .ck-convite::before,.ck-pregador{display:none}
-  .ck-convite[open]{animation-name:ck-sobe}
-  .ck-cartaz{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;border-width:2px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.35)}
-  .ck-topo{min-height:112px;padding:18px 20px 14px}
-  .ck-topo h2{font-size:clamp(1.8rem,8.2vw,2.5rem)}
-  .ck-bicho{right:60px;bottom:-18px;width:98px}
-  .ck-miolo{padding:18px 20px calc(18px + env(safe-area-inset-bottom))}
-  .ck-miolo p{font-size:1.06rem;margin-bottom:10px}
-  .ck-miolo .ck-fala{font-size:1.22rem}
-  .ck-escolhas{grid-template-columns:1fr;margin:16px 0 12px}
+  .ck-convite{width:calc(100vw - 32px)}
+  .ck-topo{height:min(176px,calc(100vh - 430px));height:min(176px,calc(100dvh - 430px))}
+  .ck-bicho{width:160px;margin-left:-80px}
+  .ck-miolo{padding:20px 18px 14px}
+  .ck-miolo h2{font-size:1.32rem}
+  .ck-escolhas{grid-template-columns:1fr}
 }
-@keyframes ck-sobe{from{transform:translateY(60px);opacity:0}}
-@media (max-width:359px){.ck-bicho{display:none}}
-/* telas baixas: os três botões ficam sempre à vista e o texto rola por trás */
-@media (max-height:720px) and (max-width:560px),(max-height:620px){
-  .ck-cartaz{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto}
-  .ck-pregador,.ck-convite::before,.ck-bicho{display:none}
-  .ck-topo{min-height:72px;align-items:center;padding-block:10px}
-  .ck-topo h2{font-size:2rem}
-  .ck-escolhas{position:sticky;bottom:0;z-index:1;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px;padding:8px 0;background:#e8e3d8}
-  .ck-escolhas .ck-btn{min-height:48px;padding:6px 8px;font-size:1rem}
+/* telas baixas (celular pequeno ou deitado): sem ilustração */
+@media (max-height:600px){
+  .ck-cartaz{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
+  .ck-pregador,.ck-convite::before,.ck-topo{display:none}
+  .ck-miolo h2{padding-right:52px}
 }
-@media (max-height:620px) and (min-width:561px){.ck-escolhas{grid-template-columns:repeat(3,1fr)}.ck-escolhas .ck-btn:last-child{grid-column:auto}}
+@media (max-height:600px) and (min-width:561px){.ck-escolhas{grid-template-columns:repeat(3,1fr)}.ck-escolhas .ck-btn:last-child{grid-column:auto}}
 @media (prefers-reduced-motion:reduce){.ck-convite[open],.ck-convite[open]::backdrop,.ck-dialogo[open]{animation:none}.ck-convite.saindo,.ck-convite.saindo::backdrop{transition:none}}
 
 /* Preferências (segundo nível) */
