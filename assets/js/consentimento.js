@@ -126,12 +126,14 @@
     aviso = doc.createElement('dialog');
     aviso.className = 'ck-convite';
     aviso.setAttribute('aria-labelledby', 'ck-convite-h');
+    aviso.setAttribute('aria-describedby', 'ck-convite-t');
     aviso.innerHTML =
-      '<div class="ck-cartaz">' +
       '<span class="ck-pregador" aria-hidden="true"></span><span class="ck-pregador" aria-hidden="true"></span>' +
+      '<div class="ck-cartaz">' +
       '<div class="ck-topo"><div class="ck-bicho" aria-hidden="true"></div></div>' +
       '<div class="ck-miolo">' +
-      '<h2 id="ck-convite-h" tabindex="-1">Utilizamos cookies para melhorar sua experiência e medir nossa audiência.</h2>' +
+      '<h2 id="ck-convite-h" tabindex="-1">Sua experiência</h2>' +
+      '<p id="ck-convite-t">Utilizamos cookies para melhorar sua experiência e compreender nossa audiência.</p>' +
       '<div class="ck-escolhas"></div>' +
       '<p class="ck-pe"><a href="' + POLITICA + '">Política de cookies</a></p>' +
       '</div>' +
@@ -140,8 +142,8 @@
     var bicho = doc.querySelector('.fc-xilo svg');
     if (bicho) aviso.querySelector('.ck-bicho').appendChild(bicho.cloneNode(true));
     var acoes = aviso.querySelector('.ck-escolhas');
-    acoes.appendChild(botao('Aceitar todos', 'aceitar'));
-    acoes.appendChild(botao('Apenas necessários', 'necessarios'));
+    acoes.appendChild(botao('Aceitar todos e continuar', 'aceitar'));
+    acoes.appendChild(botao('Continuar apenas com os necessários', 'necessarios'));
     acoes.appendChild(botao('Personalizar', 'personalizar'));
     doc.body.appendChild(aviso);
     aviso.addEventListener('click', function (ev) {
@@ -182,7 +184,7 @@
     dlg.innerHTML =
       '<form method="dialog" class="ck-folha">' +
       '<h2 id="ck-h">Preferências de cookies</h2>' +
-      '<p class="ck-intro">Queremos saber até onde a poesia chega, para escolher o que publicar e mostrar o alcance do projeto a quem apoia o filme. Se preferir não, o site funciona igual. Dá para mudar depois em "Cookies", no rodapé.</p>' +
+      '<p class="ck-intro">Queremos saber até onde a poesia chega, para escolher o que publicar e mostrar o alcance do projeto a quem apoia o filme. Se preferir não, o site funciona igual. Dá para mudar depois em "Preferências de cookies", no rodapé.</p>' +
       '<fieldset class="ck-cat">' +
       '<legend>Necessários</legend>' +
       '<label class="ck-chave"><input type="checkbox" checked disabled><span>Sempre ligados</span></label>' +
@@ -307,7 +309,11 @@
   /* Primeiro o conteúdo, depois a pergunta: 8 s de página visível ou 25% de rolagem, o que vier antes.
      Não interrompe leitura de cordel, menu, vídeo ou campo em uso: espera terminar. */
   function esperaMomento() {
+    /* o tempo continua de uma página para outra: some ao fechar a aba e não identifica ninguém */
     var visto = 0, passo = 250, naHora = false;
+    try { visto = Math.min(8000, Math.max(0, Number(sessionStorage.getItem('poesia-espera')) || 0)); } catch (e) {}
+    function guarda() { try { sessionStorage.setItem('poesia-espera', String(visto)); } catch (e) {} }
+    window.addEventListener('pagehide', guarda);
     var t = setInterval(function () {
       if (le() || aviso) { fim(); return; }
       if (!doc.hidden) visto += passo;
@@ -319,7 +325,7 @@
       if (total > 0 && window.pageYOffset / total >= 0.25) { naHora = true; tenta(); }
     }
     function tenta() { if (naHora && !doc.hidden && !ocupado()) { fim(); montaAviso(); } }
-    function fim() { clearInterval(t); window.removeEventListener('scroll', rola); }
+    function fim() { clearInterval(t); window.removeEventListener('scroll', rola); window.removeEventListener('pagehide', guarda); }
     window.addEventListener('scroll', rola, { passive: true });
   }
   function ocupado() {
