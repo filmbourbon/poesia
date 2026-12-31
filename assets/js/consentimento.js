@@ -126,19 +126,14 @@
     aviso = doc.createElement('dialog');
     aviso.className = 'ck-convite';
     aviso.setAttribute('aria-labelledby', 'ck-convite-h');
-    aviso.setAttribute('aria-describedby', 'ck-convite-t');
     aviso.innerHTML =
       '<div class="ck-cartaz">' +
       '<span class="ck-pregador" aria-hidden="true"></span><span class="ck-pregador" aria-hidden="true"></span>' +
-      '<div class="ck-topo"><h2 id="ck-convite-h" tabindex="-1">Dá licença?</h2><div class="ck-bicho" aria-hidden="true"></div></div>' +
+      '<div class="ck-topo"><div class="ck-bicho" aria-hidden="true"></div></div>' +
       '<div class="ck-miolo">' +
-      '<div id="ck-convite-t">' +
-      '<p class="ck-fala">Queremos saber até onde a poesia chega.</p>' +
-      '<p>Se você permitir, usamos cookies do Google Analytics para contar quais cordéis são lidos, de que região vêm os leitores e por onde chegaram. Isso ajuda a escolher o que publicar e a mostrar o alcance do projeto a quem apoia o filme.</p>' +
-      '<p>Não enviamos seu nome nem e-mail, e não há anúncios. Se preferir não, o site funciona igual.</p>' +
-      '</div>' +
+      '<h2 id="ck-convite-h" tabindex="-1">Utilizamos cookies para melhorar sua experiência e medir nossa audiência.</h2>' +
       '<div class="ck-escolhas"></div>' +
-      '<p class="ck-pe">Fechar esta janela vale como "Apenas necessários". Dá para mudar quando quiser, em Cookies, no rodapé. <a href="' + POLITICA + '">Política de cookies</a></p>' +
+      '<p class="ck-pe"><a href="' + POLITICA + '">Política de cookies</a></p>' +
       '</div>' +
       '<button type="button" class="ck-fechar" data-ck="dispensar" aria-label="Fechar e seguir só com os cookies necessários">' + XIS + '</button>' +
       '</div>';
@@ -147,7 +142,7 @@
     var acoes = aviso.querySelector('.ck-escolhas');
     acoes.appendChild(botao('Aceitar todos', 'aceitar'));
     acoes.appendChild(botao('Apenas necessários', 'necessarios'));
-    acoes.appendChild(botao('Personalizar preferências', 'personalizar'));
+    acoes.appendChild(botao('Personalizar', 'personalizar'));
     doc.body.appendChild(aviso);
     aviso.addEventListener('click', function (ev) {
       /* a janela surge durante a leitura: um toque que já estava a caminho não vale como resposta */
@@ -187,7 +182,7 @@
     dlg.innerHTML =
       '<form method="dialog" class="ck-folha">' +
       '<h2 id="ck-h">Preferências de cookies</h2>' +
-      '<p class="ck-intro">Você escolhe o que este site pode usar. A escolha fica guardada só neste navegador e pode ser mudada pelo link "Cookies" no rodapé.</p>' +
+      '<p class="ck-intro">Queremos saber até onde a poesia chega, para escolher o que publicar e mostrar o alcance do projeto a quem apoia o filme. Se preferir não, o site funciona igual. Dá para mudar depois em "Cookies", no rodapé.</p>' +
       '<fieldset class="ck-cat">' +
       '<legend>Necessários</legend>' +
       '<label class="ck-chave"><input type="checkbox" checked disabled><span>Sempre ligados</span></label>' +
