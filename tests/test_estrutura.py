@@ -138,6 +138,9 @@ ok(all(x in _ck for x in ('Aceitar todos e continuar', 'Continuar apenas com os 
 ok('Utilizamos cookies para melhorar sua experiência e compreender nossa audiência.' in _ck and 'Se preferir não, o site funciona igual' in _ck and 'sem identificar ninguém' not in _ck, 'frase do aviso, detalhes nas preferências e sem promessa exagerada')
 ok(not re.search(r"(senha|secret|token|apiKey)\s*:", _cfg, re.I), 'configuração sem segredos')
 ok('id="cookies"' in _priv and '_ga' in _priv and 'art. 7' in _priv, 'política de cookies publicada')
+_ct = le('assets/js/contagem.js')
+ok(all('contagem.js' in le(x) and 'contagem-poesia.bourbonfilms.workers.dev' in le(x) for x in ('index.html', 'privacidade/index.html', '404.html')) and 'setItem' not in _ct and 'cookie' not in _ct.split('*/')[1] and 'Contagem de visitas' in _priv, 'contagem sem cookies ligada, liberada na CSP e explicada na política')
+ok(all('contagem.js' not in le(x) for x in ('parceria-matuta/index.html', 'parceria-redecompras/index.html')), 'páginas de proposta fora da contagem')
 ok(not os.path.exists(os.path.join(RAIZ, 'painel')), 'painel de métricas fora do site público')
 
 print('\n' + ('TODOS OS TESTES PASSARAM' if not falhas else f'FALHAS: {len(falhas)}'))

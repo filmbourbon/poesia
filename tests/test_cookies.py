@@ -109,5 +109,21 @@ with sync_playwright() as p:
         ok(w > 520 or pg.evaluate("[...document.querySelectorAll('.ck-dialogo .ck-acoes button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.height>=44})"), f'{w}x{h}: nas preferências, aceitar e recusar à vista'); c.close()
     c, pg, req = novo(b, '', erros, viewport=V, reduced_motion='reduce')
     ok(pg.evaluate("getComputedStyle(document.querySelector('.ck-convite')).animationName") == 'none', 'movimento reduzido respeitado'); c.close()
+    # contagem sem cookies: só totais, sem gravar nada, para quando a pessoa recusa
+    def conta(**kw):
+        c = b.new_context(viewport=V, is_mobile=True, has_touch=True, **kw); r = []
+        c.route('**/contagem-poesia.bourbonfilms.workers.dev/**', lambda x: (r.append(json.loads(x.request.post_data)), x.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*'})))
+        c.route('**/*googletagmanager.com/**', lambda x: x.fulfill(content_type='application/javascript', body=''))
+        pg = c.new_page(); pg.on('pageerror', lambda e: erros.append(str(e))); return c, pg, r
+    c, pg, r = conta(); pg.goto(U + '?utm_source=instagram&utm_campaign=bio'); pg.wait_for_timeout(600)
+    ok(len(r) == 1 and set(r[0]) == {'r', 'c', 'a', 'e', 'p'} and r[0]['c'] == 'instagram / bio' and r[0]['a'] == 'm' and r[0]['e'] is True, f'contagem: uma chegada, só dados agregáveis {r}')
+    ok(pg.evaluate("document.cookie") == '' and pg.evaluate("Object.keys(localStorage).length") == 0, 'contagem não grava nada no aparelho')
+    pg.evaluate("document.querySelector('a.folheto[data-cordel]').click()"); pg.wait_for_timeout(500); pg.keyboard.press('Escape'); pg.evaluate("document.querySelector('a.folheto[data-cordel]').click()"); pg.wait_for_timeout(300); pg.keyboard.press('Escape')
+    ok(len(r) == 2 and r[1]['g'] == 'cordel' and r[1]['k'] and r[1]['o'], f'contagem: cordel lido soma uma vez {r[1:]}')
+    pg.evaluate(ROLA); pg.wait_for_selector('.ck-convite[open]'); pg.wait_for_timeout(800); pg.tap('.ck-convite [data-ck=necessarios]'); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_timeout(600); pg.evaluate("document.querySelectorAll('a.folheto[data-cordel]')[1].click()"); pg.wait_for_timeout(300)
+    ok(len(r) == 2, 'quem escolhe só os necessários deixa de ser contado'); c.close()
+    c, pg, r = conta(); c.add_init_script("Object.defineProperty(navigator,'globalPrivacyControl',{value:true})"); pg.goto(U); pg.wait_for_timeout(600)
+    ok(not r, 'sinal de privacidade do navegador desliga a contagem'); c.close()
     ok(not erros, f'sem erros de JS {erros[:2]}'); b.close()
 print('\n' + ('TODOS OS TESTES PASSARAM' if not falhas else f'FALHAS: {len(falhas)}')); sys.exit(bool(falhas))
