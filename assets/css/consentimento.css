@@ -79,7 +79,11 @@
 @media (max-width:520px){
   .ck-dialogo{width:100vw;max-width:100vw;margin:auto 0 0;max-height:92dvh}
   .ck-folha{max-height:92dvh;border-width:2px 0 0;box-shadow:none;padding:22px 16px calc(18px + env(safe-area-inset-bottom))}
-  .ck-folha .ck-acoes{grid-template-columns:1fr}
+  .ck-folha{padding-bottom:0}
+  .ck-folha h2{min-height:44px;display:flex;align-items:center}
+  /* aceitar e recusar lado a lado e sempre à vista, com o texto rolando por trás */
+  .ck-folha .ck-acoes{position:sticky;bottom:0;grid-template-columns:1fr 1fr;margin:0 -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#e8e3d8;border-top:1.5px solid var(--tinta)}
+  .ck-folha .ck-acoes .ck-btn:first-child{grid-column:1/-1}
 }
 
 /* link do rodapé */
