@@ -15,27 +15,28 @@ else:
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=RAIZ))
     threading.Thread(target=srv.serve_forever, daemon=True).start(); U = f'http://127.0.0.1:{srv.server_port}/'
 CFG = "window.AUDIENCIA_CONFIG={ga4:'%s',versao:'teste',validadeDias:365};"
-COBRE = '''()=>{const e=document.querySelector('.ck-aviso.on');if(!e)return [];const a=e.getBoundingClientRect();
-return [...document.querySelectorAll('main .btn')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.right>a.left&&r.left<a.right&&r.bottom>a.top&&r.top<a.bottom}).map(b=>b.textContent.trim())}'''
+ROLA = "scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*.27,behavior:'instant'})"
 def novo(b, ga, erros, **kw):
     c = b.new_context(**kw); req = []
     c.route('**/audiencia-config.js', lambda r: r.fulfill(content_type='application/javascript', body=CFG % ga))
     def g(r): req.append(r.request.url); r.fulfill(content_type='application/javascript', body='')
     c.route('**/*googletagmanager.com/**', g); c.route('**/*google-analytics.com/**', g)
-    pg = c.new_page(); pg.on('pageerror', lambda e: erros.append(str(e))); pg.goto(U); pg.wait_for_timeout(1400)
-    capa = pg.evaluate(COBRE); ok(not capa, f"{kw['viewport']['width']}x{kw['viewport']['height']}: aviso não tapa botões da capa {capa}")
-    pg.evaluate('scrollBy({top: 300, behavior: "instant"})'); pg.wait_for_selector('.ck-aviso.on')
+    pg = c.new_page(); pg.on('pageerror', lambda e: erros.append(str(e))); pg.goto(U); pg.evaluate(ROLA); pg.wait_for_selector('.ck-convite[open]'); pg.wait_for_timeout(800)
     return c, pg, req
 def fila(pg): return pg.evaluate('JSON.stringify(dataLayer.map(a=>Array.from(a)))')
 with sync_playwright() as p:
     b = p.chromium.launch(); erros = []
     c, pg, req = novo(b, '', erros, viewport={'width': 1440, 'height': 900})
-    ok(pg.locator('.ck-aviso button').count() == 3, 'aviso com três opções')
+    ok(pg.locator('.ck-escolhas button').all_inner_texts() == ['Aceitar todos', 'Apenas necessários', 'Personalizar preferências'], 'janela central com três opções')
+    ok(pg.evaluate("document.querySelector('.ck-convite').matches(':modal') && document.activeElement.id === 'ck-convite-h'"), 'janela modal, foco no título e não no aceite')
+    ok(pg.evaluate("(()=>{const f=[...document.querySelectorAll('.ck-escolhas button')].map(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.color,s.fontSize,s.fontWeight,s.borderColor,b.offsetHeight].join()});return new Set(f).size===1})()"), 'aceitar, recusar e personalizar com o mesmo destaque')
+    ok(pg.evaluate("(()=>{const r=document.querySelector('.ck-cartaz').getBoundingClientRect();return Math.abs(r.left+r.right-innerWidth)<3&&Math.abs(r.top+r.bottom-innerHeight)<3})()"), 'centralizada na tela')
+    pg.keyboard.press('Tab'); ok(pg.evaluate("!!document.activeElement.closest('.ck-convite')"), 'teclado fica dentro da janela')
     pg.click('[data-ck=aceitar]'); pg.wait_for_timeout(500)
     ok(not req, 'sem ID do GA4 nada é baixado, mesmo aceitando')
-    pg.reload(); pg.wait_for_timeout(1500); ok(pg.locator('.ck-aviso').count() == 0, 'aviso não volta depois da escolha'); c.close()
+    pg.reload(); pg.evaluate(ROLA); pg.wait_for_timeout(9000); ok(pg.locator('.ck-convite').count() == 0, 'janela não volta depois da escolha'); c.close()
     c, pg, req = novo(b, 'G-TESTE12345', erros, viewport={'width': 1440, 'height': 900})
-    pg.mouse.wheel(0, 2500); pg.wait_for_timeout(500)
+    pg.wait_for_timeout(500)
     ok(not req and '_ga' not in pg.evaluate('document.cookie'), 'nada é rastreado antes da escolha')
     pg.click('[data-ck=necessarios]'); pg.wait_for_timeout(400)
     ok(not req and pg.evaluate("poesiaMede('x')") is False, 'recusar bloqueia o GA4')
@@ -51,9 +52,57 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.evaluate("document.cookie='_ga=1; path=/'"); pg.evaluate('poesiaCookies.abrir()')
     pg.click('.ck-dialogo [data-ck=necessarios]'); pg.wait_for_timeout(300)
     ok('_ga' not in pg.evaluate('document.cookie') and pg.evaluate("window['ga-disable-G-TESTE12345']"), 'revogar desliga e apaga _ga'); c.close()
-    for w, h in ((320, 568), (360, 740), (390, 844), (768, 1024), (430, 932), (844, 390)):
-        c, pg, req = novo(b, '', erros, viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True)
-        a = pg.evaluate("(()=>{const e=document.querySelector('.ck-aviso').getBoundingClientRect();return [document.documentElement.scrollWidth,e.height,Math.min(...[...document.querySelectorAll('.ck-aviso button')].map(b=>b.offsetHeight))]})()")
-        ok(a[0] <= w and a[1] <= h * .4 and a[2] >= 44, f'{w}x{h}: aviso com {a[1]:.0f}px, toque de {a[2]}px, sem rolagem lateral'); c.close()
+    V = {'width': 390, 'height': 844}; ESC = "JSON.parse(localStorage.getItem('poesia-consentimento')||'null')"
+    for nome, fecha in (('X', lambda pg: pg.click('.ck-convite .ck-fechar')), ('Esc', lambda pg: pg.keyboard.press('Escape')), ('toque fora', lambda pg: pg.mouse.click(20, 20))):
+        c, pg, req = novo(b, 'G-TESTE12345', erros, viewport=V); fecha(pg); pg.wait_for_timeout(300)
+        e = pg.evaluate(ESC); solto = pg.evaluate("!document.documentElement.classList.contains('travado')")
+        pg.reload(); pg.evaluate(ROLA); pg.wait_for_timeout(1200)
+        ok(e and e['medicao'] is False and solto and not req and pg.locator('.ck-convite').count() == 0, f'fechar por {nome} segue só com os necessários e não volta a incomodar'); c.close()
+    c, pg, req = novo(b, 'G-TESTE12345', erros, viewport=V)
+    pg.click('[data-ck=personalizar]'); pg.wait_for_timeout(300)
+    ok(pg.locator('.ck-dialogo[open]').count() == 1 and not pg.is_checked('#ck-medicao'), 'personalizar abre com a medição desmarcada')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    ok(pg.locator('.ck-convite[open]').count() == 1 and pg.evaluate(ESC) is None, 'sair das preferências sem escolher volta à pergunta, sem gravar')
+    pg.click('[data-ck=personalizar]'); pg.click('.ck-dialogo [data-ck=salvar]'); pg.wait_for_timeout(300)
+    ok(pg.evaluate(ESC)['medicao'] is False and not req and pg.locator('.ck-convite').count() == 0, 'salvar sem marcar nada recusa'); c.close()
+    c = b.new_context(viewport=V); req = []
+    c.route('**/*googletagmanager.com/**', lambda r: (req.append(r.request.url), r.fulfill(content_type='application/javascript', body='')))
+    pg = c.new_page(); pg.goto(U + 'privacidade/'); pg.evaluate(ROLA); pg.wait_for_timeout(9000)
+    ok(pg.locator('.ck-convite').count() == 0 and not req, 'política pode ser lida sem janela por cima e sem rastreio')
+    for dias, volta in ((200, 0), (400, 1)):
+        pg.evaluate("d=>localStorage.setItem('poesia-consentimento',JSON.stringify({versao:'2026-12-30',medicao:true,data:new Date(Date.now()-d*864e5).toISOString()}))", dias)
+        req.clear(); pg.goto(U); pg.evaluate(ROLA); pg.wait_for_timeout(1300)
+        ok(pg.locator('.ck-convite').count() == volta and bool(req) != bool(volta), f'escolha de {dias} dias atrás ' + ('expirou: pergunta de novo e bloqueia' if volta else 'continua valendo'))
+    c.close()
+    def cru(**kw):
+        c = b.new_context(viewport=V, is_mobile=True, has_touch=True, **kw); r = []
+        c.route('**/*googletagmanager.com/**', lambda x: (r.append(x.request.url), x.fulfill(content_type='application/javascript', body='')))
+        pg = c.new_page(); pg.on('pageerror', lambda e: erros.append(str(e))); pg.goto(U); return c, pg, r
+    TEM = "document.querySelectorAll('.ck-convite[open]').length"; Y = 'pageYOffset'
+    c, pg, req = cru(); pg.wait_for_timeout(6500); antes = pg.evaluate(TEM); pg.wait_for_timeout(2500)
+    ok(antes == 0 and pg.evaluate(TEM) == 1 and not req, 'parado: conteúdo livre no começo, pergunta perto dos 8 s, nada rastreado'); c.close()
+    c, pg, req = cru(); pg.evaluate(ROLA.replace('.27', '.2')); pg.wait_for_timeout(900); antes = pg.evaluate(TEM)
+    pg.evaluate(ROLA); pg.wait_for_timeout(100); pg.evaluate("document.querySelector('[data-ck=aceitar]').click()"); pg.wait_for_timeout(100)
+    ok(antes == 0 and pg.evaluate(TEM) == 1 and pg.evaluate(ESC) is None, 'aos 20% nada, aos 25% pergunta; toque acidental na abertura não vale como aceite')
+    pg.wait_for_timeout(800); y = pg.evaluate(Y); pg.tap('[data-ck=necessarios]'); pg.wait_for_timeout(500)
+    ok(y > 500 and abs(pg.evaluate(Y) - y) <= 1 and pg.evaluate(TEM) == 0, f'posição de rolagem preservada ao recusar ({y:.0f}px)'); c.close()
+    c, pg, req = cru(); pg.evaluate(ROLA); pg.wait_for_timeout(1000); y = pg.evaluate(Y); pg.tap('[data-ck=aceitar]'); pg.wait_for_timeout(500)
+    ok(abs(pg.evaluate(Y) - y) <= 1 and len(req) == 1, 'aceitar preserva a posição e só então carrega o GA4'); c.close()
+    c, pg, req = cru(); pg.evaluate(ROLA); pg.wait_for_timeout(1000); y = pg.evaluate(Y); pg.tap('[data-ck=personalizar]'); pg.wait_for_timeout(300)
+    pg.tap('.ck-dialogo [data-ck=salvar]'); pg.wait_for_timeout(500)
+    ok(abs(pg.evaluate(Y) - y) <= 1 and pg.evaluate("!document.documentElement.classList.contains('travado')"), 'personalizar preserva a posição e libera a rolagem'); c.close()
+    c, pg, req = cru(); pg.evaluate("document.querySelector('a.folheto[data-cordel]').click()"); pg.wait_for_timeout(9500)
+    lendo = pg.evaluate(TEM); pg.keyboard.press('Escape'); pg.wait_for_timeout(1500)
+    ok(lendo == 0 and pg.evaluate(TEM) == 1, 'não interrompe a leitura de um cordel: pergunta ao fechar'); c.close()
+    c, pg, req = cru(); pg.evaluate("poesiaCookies.abrir()"); pg.wait_for_timeout(200); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    ok(pg.evaluate(TEM) == 0, 'fechar as preferências do rodapé não antecipa a pergunta'); c.close()
+    for w, h in ((320, 568), (360, 640), (360, 740), (390, 844), (768, 1024), (430, 932), (844, 390), (1440, 900)):
+        c, pg, req = novo(b, '', erros, viewport={'width': w, 'height': h}, is_mobile=w < 900, has_touch=w < 900)
+        a = pg.evaluate("""()=>{const k=document.querySelector('.ck-cartaz').getBoundingClientRect(),B=[...document.querySelectorAll('.ck-escolhas button')].map(b=>b.getBoundingClientRect());
+            const t=document.createRange();t.selectNodeContents(document.querySelector('#ck-convite-h'));const x=document.querySelector('.ck-bicho').getBoundingClientRect();
+            return [document.documentElement.scrollWidth,k.top>=0&&k.bottom<=innerHeight+1,Math.min(...B.map(r=>r.height)),B.every(r=>r.bottom<=innerHeight),!x.width||x.left>=t.getBoundingClientRect().right]}""")
+        ok(a[0] <= w and a[1] and a[2] >= 44 and a[3] and a[4], f'{w}x{h}: cabe na tela, três botões à vista com {a[2]:.0f}px, sem rolagem lateral {a}'); c.close()
+    c, pg, req = novo(b, '', erros, viewport=V, reduced_motion='reduce')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.ck-convite')).animationName") == 'none', 'movimento reduzido respeitado'); c.close()
     ok(not erros, f'sem erros de JS {erros[:2]}'); b.close()
 print('\n' + ('TODOS OS TESTES PASSARAM' if not falhas else f'FALHAS: {len(falhas)}')); sys.exit(bool(falhas))

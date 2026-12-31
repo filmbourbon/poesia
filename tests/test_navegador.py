@@ -25,6 +25,8 @@ EXTERNO = ('ytimg.com', 'youtube')  # rede externa pode estar indisponível no a
 async def pagina(b, url, w=390, h=844, **kw):
     mob = w < 800
     ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, **kw)
+    # visitante que já respondeu aos cookies: a janela de consentimento é testada em test_cookies.py
+    await ctx.add_init_script("""try{localStorage.getItem('poesia-consentimento')||localStorage.setItem('poesia-consentimento',JSON.stringify({versao:'2026-12-30',medicao:false,data:new Date().toISOString()}))}catch(e){}""")
     pg = await ctx.new_page()
     erros = []
     pg.on('pageerror', lambda e: erros.append(str(e)))

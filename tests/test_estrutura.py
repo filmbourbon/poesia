@@ -135,7 +135,7 @@ ok("analytics_storage: 'denied'" in _ck and "ad_storage: 'denied'" in _ck, 'cons
 ok('allow_google_signals: false' in _ck and 'allow_ad_personalization_signals: false' in _ck, 'sinais de publicidade desligados')
 ok("createElement('script')" in _ck and _ck.index("createElement('script')") > _ck.index('function liga()'), 'GA4 só é baixado dentro de liga() (após consentimento)')
 ok(all(x in _ck for x in ('Aceitar todos', 'Apenas necessários', 'Personalizar')), 'três opções no aviso')
-ok('Utilizamos cookies para melhorar sua experiência e compreender como a poesia chega até você.' in _ck, 'texto do aviso')
+ok('Queremos saber até onde a poesia chega.' in _ck and 'Fechar esta janela vale como' in _ck and 'sem identificar ninguém' not in _ck, 'texto do convite: finalidade, recusa ao fechar e sem promessa exagerada')
 ok(not re.search(r"(senha|secret|token|apiKey)\s*:", _cfg, re.I), 'configuração sem segredos')
 ok('id="cookies"' in _priv and '_ga' in _priv and 'art. 7' in _priv, 'política de cookies publicada')
 ok(not os.path.exists(os.path.join(RAIZ, 'painel')), 'painel de métricas fora do site público')
