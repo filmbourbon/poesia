@@ -133,7 +133,26 @@
     acoes.appendChild(botao('Personalizar', 'personalizar', 'ck-btn-leve'));
     doc.body.appendChild(aviso);
     aviso.addEventListener('click', clique);
-    requestAnimationFrame(function () { aviso.classList.add('on'); });
+    requestAnimationFrame(function () {
+      if (!aviso) return;
+      if (!cobreBotao()) { aviso.classList.add('on'); return; }
+      /* tapa um botão da capa: espera a pessoa começar a rolar (nada é medido até lá) */
+      aviso.style.visibility = 'hidden';
+      var inicio = window.pageYOffset;
+      window.addEventListener('scroll', function espera() {
+        if (Math.abs(window.pageYOffset - inicio) < 120) return;
+        window.removeEventListener('scroll', espera);
+        if (aviso) { aviso.style.visibility = ''; aviso.classList.add('on'); }
+      }, { passive: true });
+    });
+  }
+
+  function cobreBotao() {
+    var a = aviso.getBoundingClientRect();
+    return Array.prototype.some.call(doc.querySelectorAll('main .btn'), function (e) {
+      var r = e.getBoundingClientRect();
+      return r.width && r.right > a.left && r.left < a.right && r.bottom > a.top - 14 && r.top < a.bottom;
+    });
   }
 
   function fechaAviso() {
