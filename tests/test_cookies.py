@@ -101,7 +101,9 @@ with sync_playwright() as p:
         a = pg.evaluate("""()=>{const k=document.querySelector('.ck-cartaz').getBoundingClientRect(),B=[...document.querySelectorAll('.ck-escolhas button')].map(b=>b.getBoundingClientRect());
             const t=document.createRange();t.selectNodeContents(document.querySelector('#ck-convite-h'));const x=document.querySelector('.ck-bicho').getBoundingClientRect();
             return [document.documentElement.scrollWidth,k.top>=0&&k.bottom<=innerHeight+1,Math.min(...B.map(r=>r.height)),B.every(r=>r.bottom<=innerHeight),!x.width||x.left>=t.getBoundingClientRect().right]}""")
-        ok(a[0] <= w and a[1] and a[2] >= 44 and a[3] and a[4], f'{w}x{h}: cabe na tela, três botões à vista com {a[2]:.0f}px, sem rolagem lateral {a}'); c.close()
+        ok(a[0] <= w and a[1] and a[2] >= 44 and a[3] and a[4], f'{w}x{h}: cabe na tela, três botões à vista com {a[2]:.0f}px, sem rolagem lateral {a}')
+        pg.click('[data-ck=personalizar]'); pg.wait_for_timeout(400)
+        ok(w > 520 or pg.evaluate("[...document.querySelectorAll('.ck-dialogo .ck-acoes button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.height>=44})"), f'{w}x{h}: nas preferências, aceitar e recusar à vista'); c.close()
     c, pg, req = novo(b, '', erros, viewport=V, reduced_motion='reduce')
     ok(pg.evaluate("getComputedStyle(document.querySelector('.ck-convite')).animationName") == 'none', 'movimento reduzido respeitado'); c.close()
     ok(not erros, f'sem erros de JS {erros[:2]}'); b.close()
