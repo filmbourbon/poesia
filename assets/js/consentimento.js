@@ -191,6 +191,10 @@
       '<p>Guardam a sua escolha sobre cookies. Não identificam você e não saem do seu navegador.</p>' +
       '</fieldset>' +
       '<fieldset class="ck-cat">' +
+      '<legend>Contagem de visitas</legend>' +
+      '<p>Soma totais do dia, sem cookies e sem identificar você. Para ficar fora dela, toque em "Apenas necessários".</p>' +
+      '</fieldset>' +
+      '<fieldset class="ck-cat">' +
       '<legend>Medição de audiência</legend>' +
       '<label class="ck-chave"><input type="checkbox" id="ck-medicao"><span>Permitir</span></label>' +
       '<p>Google Analytics 4, em números agregados: quantas pessoas visitam, de que região aproximada, por qual canal chegam, quais capítulos e cordéis são lidos e por quanto tempo. O Google recebe um código aleatório deste navegador e dados técnicos da conexão. Não enviamos seu nome nem e-mail, e os recursos de publicidade ficam desligados.</p>' +
@@ -303,7 +307,7 @@
   }
   function secao(el) { var s = el.closest('section[id]'); return s ? s.id : ''; }
 
-  /* na própria política a janela não abre por cima do texto que a pessoa foi ler (nada é medido sem escolha) */
+  /* na própria política a janela não abre por cima do texto que a pessoa foi ler (nenhum cookie opcional sem escolha) */
   function leitura() { return /^\/privacidade\//.test(location.pathname); }
 
   /* Primeiro o conteúdo, depois a pergunta: 8 s de página visível ou 25% de rolagem, o que vier antes.
