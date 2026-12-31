@@ -1,24 +1,24 @@
 /* Primeiro nível: um folheto amarelo pendurado no cordão, no centro da tela, com o fundo escurecido.
    Os três botões são idênticos em tamanho, cor e peso (guia de cookies da ANPD). */
 .ck-convite{width:min(480px,calc(100vw - 40px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:transparent;color:var(--tinta);overflow:visible;font-family:var(--f-text)}
-.ck-convite::backdrop{background:rgba(20,16,13,.5)}
+.ck-convite::backdrop,.ck-dialogo::backdrop{background:rgba(20,16,13,.5);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .ck-convite::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-16px;height:2px;background:var(--papel);pointer-events:none}
 .ck-convite[open]{animation:ck-pendura 520ms var(--ease)}
 .ck-convite[open]::backdrop{animation:ck-escurece 520ms linear}
 .ck-convite.saindo,.ck-convite.saindo::backdrop{opacity:0;transition:opacity 180ms linear}
 @keyframes ck-pendura{from{opacity:0;transform:translateY(-26px) rotate(-1.4deg)}}
 @keyframes ck-escurece{from{opacity:0}}
-.ck-cartaz{position:relative;background:var(--folha) var(--grao);border:2px solid var(--tinta);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.ck-cartaz{position:relative;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;background:var(--folha) var(--grao);border:2px solid var(--tinta);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .ck-pregador{position:absolute;z-index:2;top:-30px;left:16%;width:14px;height:40px;background:var(--madeira);border-radius:2px;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),1px 2px 2px rgba(0,0,0,.25)}
 .ck-pregador + .ck-pregador{left:auto;right:16%}
 .ck-topo{position:relative;height:190px;overflow:hidden;background:var(--amarelo) var(--grao);border-bottom:2px solid var(--tinta)}
 .ck-bicho{position:absolute;left:50%;top:10px;width:178px;margin-left:-89px;color:var(--tinta)}
 .ck-bicho svg{display:block;width:100%;height:auto}
 .ck-miolo{padding:24px 26px 18px}
-.ck-miolo h2{margin:0;font-family:var(--f-slab);font-weight:400;font-size:1.5rem;line-height:1.22;text-wrap:balance;outline:0}
-.ck-escolhas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}
+.ck-miolo h2{margin:0;font-family:var(--f-slab);font-weight:400;font-size:min(1.9rem,10vw);line-height:1.05;outline:0}
+.ck-miolo #ck-convite-t{margin:10px 0 0;font-size:1.16rem;line-height:1.4;text-wrap:pretty}
+.ck-escolhas{display:grid;grid-auto-rows:1fr;gap:10px;margin:18px 0 14px}
 .ck-escolhas .ck-btn{min-height:54px;font-size:1.06rem;padding:10px 14px;border-width:2px}
-.ck-escolhas .ck-btn:last-child{grid-column:1/-1}
 .ck-pe{margin:0;text-align:center;font-size:1rem;color:var(--tinta-2)}
 .ck-pe a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}
 .ck-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -29,24 +29,23 @@
 
 @media (max-width:560px){
   .ck-convite{width:calc(100vw - 32px)}
-  .ck-topo{height:min(176px,calc(100vh - 430px));height:min(176px,calc(100dvh - 430px))}
+  .ck-topo{height:min(176px,calc(100vh - 512px));height:min(176px,calc(100dvh - 512px))}
   .ck-bicho{width:160px;margin-left:-80px}
   .ck-miolo{padding:20px 18px 14px}
-  .ck-miolo h2{font-size:1.32rem}
-  .ck-escolhas{grid-template-columns:1fr}
+  .ck-miolo h2{font-size:min(1.7rem,9.4vw)}
 }
 /* telas baixas (celular pequeno ou deitado): sem ilustração */
 @media (max-height:600px){
-  .ck-cartaz{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
+  .ck-cartaz{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   .ck-pregador,.ck-convite::before,.ck-topo{display:none}
   .ck-miolo h2{padding-right:52px}
+  .ck-escolhas{margin:12px 0 4px}
 }
-@media (max-height:600px) and (min-width:561px){.ck-escolhas{grid-template-columns:repeat(3,1fr)}.ck-escolhas .ck-btn:last-child{grid-column:auto}}
+@media (max-height:600px) and (min-width:561px){.ck-escolhas{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.ck-convite[open],.ck-convite[open]::backdrop,.ck-dialogo[open]{animation:none}.ck-convite.saindo,.ck-convite.saindo::backdrop{transition:none}}
 
 /* Preferências (segundo nível) */
 .ck-dialogo{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;background:transparent;color:var(--tinta);overflow:visible}
-.ck-dialogo::backdrop{background:rgba(20,16,13,.6)}
 .ck-dialogo[open]{animation:aparece var(--t-ui) var(--ease)}
 .ck-folha{position:relative;margin:0;max-height:calc(100dvh - 24px);overflow:auto;padding:26px 22px 20px;background:var(--folha) var(--grao);border:2px solid var(--tinta);box-shadow:6px 6px 0 rgba(27,23,20,.3);font-family:var(--f-text)}
 .ck-folha h2{margin:0 48px 10px 0;font-family:var(--f-slab);font-weight:400;font-size:clamp(1.4rem,1.1rem + 1vw,1.8rem);line-height:1.05}
