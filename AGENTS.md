@@ -107,7 +107,7 @@ Nunca apague `CNAME`. Ver README.md para o passo a passo.
 | Arquivo | O que faz |
 |---|---|
 | `assets/js/audiencia-config.js` | ID do GA4 (`ga4`). Vazio = nada é medido. |
-| `assets/js/consentimento.js` | janela central de consentimento após 8 s de página visível ou 25% de rolagem, sem interromper leitor, menu, vídeo ou campo em uso (3 opções iguais; X, Esc e toque fora valem como recusar; não abre em /privacidade/), preferências (`<dialog>`), carrega o GA4 só após consentimento, revoga e apaga `_ga`, eventos de leitura |
+| `assets/js/consentimento.js` | janela central de consentimento após 8 s de página visível ou 25% de rolagem, sem interromper leitor, menu, vídeo ou campo em uso (título, uma frase, 3 opções iguais, fundo desfocado, detalhes em Personalizar; X, Esc e toque fora valem como recusar; não abre em /privacidade/), preferências (`<dialog>`), carrega o GA4 só após consentimento, revoga e apaga `_ga`, eventos de leitura |
 | `assets/css/consentimento.css` | janela de consentimento, preferências, botão Compartilhar do leitor |
 Eventos GA4: `ver_capitulo`, `ler_cordel`, `share`, `filtrar_vozes`, `ver_video`, `interesse_cultural`, `saida`.
 O site.js publica `poesia:leitura` e `poesia:compartilhou`; o consentimento.js decide se envia.
